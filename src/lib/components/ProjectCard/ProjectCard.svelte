@@ -29,15 +29,16 @@
 </script>
 
 <Card id={project.slug} color={project.color}>
-	<CardLogo alt={project.name} src={getAssetURL(project.logo)} size={40} radius={'0'} />
+	<!-- Eight direct children, one per shared row: see .projects-list in routes/projects. -->
 	<div class="project-card-top">
-		<CardTitle title={project.name} />
+		<CardLogo alt="" src={getAssetURL(project.logo)} size={48} radius={'0'} />
 		<div class="project-card-links">
 			{#each project.links as link}
 				<CardLink label={link.label ?? ''} to={link.to} />
 			{/each}
 		</div>
 	</div>
+	<CardTitle title={project.name} />
 	<CardDivider />
 	<div class="project-card-mid">
 		<p class="project-card-type">{project.type}</p>
@@ -72,16 +73,23 @@
 
 <style lang="scss">
 	.project-card {
-		&-period,
 		&-description {
 			margin-bottom: 20px;
 		}
 
 		&-top {
-			margin-top: 20px;
+			margin-bottom: 16px;
 			display: flex;
 			justify-content: space-between;
 			align-items: center;
+
+			/* Same box for every logo, whatever its shape. */
+			& :global(.card-logo) {
+				width: 48px;
+				height: 48px;
+				object-fit: contain;
+				object-position: left center;
+			}
 		}
 
 		&-links,
@@ -90,21 +98,34 @@
 		}
 
 		&-mid {
+			margin-bottom: 16px;
 			display: flex;
 			justify-content: space-between;
+			align-items: baseline;
+			gap: 16px;
 			color: var(--secondary-text);
 			font-size: 0.9em;
 			font-style: italic;
 			font-weight: 300;
 		}
 
+		&-links {
+			/* Link buttons and chips carry a 2.5px margin; cancel it so edges meet the lines. */
+			margin-right: -2.5px;
+		}
+
 		&-bottom {
+			margin: 0 -2.5px;
 			display: flex;
 			justify-content: space-between;
 			font-size: 0.75em;
 			font-weight: 400;
 			font-family: var(--mono-f);
 			letter-spacing: 0;
+		}
+
+		&-period {
+			white-space: nowrap;
 		}
 
 		&-type {
@@ -138,6 +159,8 @@
 
 		&-technologies {
 			flex-wrap: wrap;
+			/* Keep icons square when the card next door needs more icon lines. */
+			align-content: flex-start;
 		}
 
 		&-description {

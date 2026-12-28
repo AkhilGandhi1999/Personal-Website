@@ -22,7 +22,7 @@ yarn install
 yarn dev          # dev server at http://localhost:5173
 yarn build        # static site into build/
 yarn preview      # serve the build at http://localhost:4173/Personal-Website
-yarn check        # type and accessibility checks (svelte-check)
+yarn run check    # type and accessibility checks (svelte-check)
 ```
 
 ## Where the content lives
