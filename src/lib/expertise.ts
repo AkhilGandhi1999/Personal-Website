@@ -134,10 +134,10 @@ export const TOOLBOX: Array<ToolboxGroup> = [
 	{
 		name: 'Kubernetes & Delivery',
 		items: [
-			{ label: 'Kubernetes', skill: 'kubernetes', note: 'EKS' },
+			{ label: 'Kubernetes', skill: 'kubernetes', note: 'EKS, HPA, Cluster Autoscaler' },
 			{ label: 'Helm', skill: 'helm' },
-			{ label: 'ArgoCD', skill: 'argocd' },
-			{ label: 'Istio', skill: 'istio' },
+			{ label: 'ArgoCD', skill: 'argocd', note: 'Argo Rollouts' },
+			{ label: 'Istio', skill: 'istio', note: 'mTLS, circuit breaking' },
 			{ label: 'Docker', skill: 'docker' },
 			{ label: 'GitHub Actions', skill: 'github-actions' },
 			{ label: 'Ansible', skill: 'ansible' },
@@ -162,7 +162,7 @@ export const TOOLBOX: Array<ToolboxGroup> = [
 		items: [
 			{ label: 'Prometheus', skill: 'prometheus' },
 			{ label: 'Grafana', skill: 'grafana' },
-			{ label: 'Datadog', skill: 'datadog' },
+			{ label: 'Datadog', skill: 'datadog', note: 'canary analysis gates, alert automation' },
 			{ label: 'Splunk', skill: 'splunk' },
 			{ label: 'BigPanda', skill: 'bigpanda', note: 'AIOps event correlation' }
 		]
@@ -170,13 +170,13 @@ export const TOOLBOX: Array<ToolboxGroup> = [
 	{
 		name: 'Languages & Frameworks',
 		items: [
-			{ label: 'Python', skill: 'python' },
+			{ label: 'Python', skill: 'python', note: 'Flask' },
 			{ label: 'Django', skill: 'django' },
 			{ label: 'boto3', note: 'AWS SDK for Python', logo: 'glyph-sdk.svg' },
 			{ label: 'Go', skill: 'go' },
 			{ label: 'Bash', skill: 'bash' },
 			{ label: 'SQL', logo: 'glyph-sql.svg' },
-			{ label: 'JavaScript / TypeScript', skill: 'ts' }
+			{ label: 'JavaScript / TypeScript', skill: 'ts', note: 'Vue.js, Quasar, Jest' }
 		]
 	},
 	{
@@ -189,8 +189,8 @@ export const TOOLBOX: Array<ToolboxGroup> = [
 	{
 		name: 'Data & Messaging',
 		items: [
-			{ label: 'Kafka', skill: 'kafka' },
-			{ label: 'Redis', skill: 'redis' },
+			{ label: 'Kafka', skill: 'kafka', note: 'stream processing, topic consolidation' },
+			{ label: 'Redis', skill: 'redis', note: 'caching' },
 			{ label: 'PostgreSQL', skill: 'postgres' },
 			{ label: 'MySQL', skill: 'mysql' },
 			{ label: 'gRPC', logo: 'grpc.svg' },
@@ -282,13 +282,6 @@ export const evidenceForPractice = (id: PracticeId) =>
 	EVIDENCE.filter((e) => e.practices.includes(id));
 
 export const evidenceForSkill = (slug: string) => EVIDENCE.filter((e) => e.toolSlugs.includes(slug));
-
-/** Unique "used at" labels for a skill, in résumé order. */
-export const usedAt = (slug: string) => {
-	const seen = new Map<string, string>();
-	for (const e of evidenceForSkill(slug)) if (!seen.has(e.source)) seen.set(e.source, e.href);
-	return [...seen].map(([source, href]) => ({ source, href }));
-};
 
 /** Practice areas a tool belongs to: listed as a key tool, or mentioned in one of the area's bullets. */
 export const practicesForSkill = (slug: string) => {

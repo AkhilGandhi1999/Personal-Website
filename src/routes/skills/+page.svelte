@@ -4,7 +4,7 @@
 	import Card from '$lib/components/Card/Card.svelte';
 	import CommonPage from '$lib/components/CommonPage.svelte';
 	import { getAssetURL } from '$lib/data/assets';
-	import { PRACTICES, TOOLBOX, certsFor, evidenceForPractice, usedAt } from '$lib/expertise';
+	import { PRACTICES, TOOLBOX, certsFor, evidenceForPractice } from '$lib/expertise';
 	import { SKILLS } from '$lib/params';
 	import MY_SKILLS from '$lib/skills.params';
 	import { onMount } from 'svelte';
@@ -52,14 +52,6 @@
 		observability: '#632CA6', // Datadog
 		'security-cost': '#FF9900', // AWS
 		'ai-ops': '#8B5CF6' // AI tooling
-	};
-	const GROUP_COLORS: Record<string, string> = {
-		'Kubernetes & Delivery': '#326CE5',
-		'Cloud & Infrastructure': '#FF9900',
-		Observability: '#632CA6',
-		'Languages & Frameworks': '#3776AB', // Python
-		'AI Tooling': '#8B5CF6',
-		'Data & Messaging': '#DC382D' // Redis
 	};
 </script>
 
@@ -114,59 +106,51 @@
 	<section class="toolbox" aria-labelledby="toolbox-title">
 		<h2 id="toolbox-title" class="section-title">Toolbox</h2>
 		<p class="section-lead">
-			The tools from my résumé, grouped the same way. Badges link to verified certifications; "used
-			at" shows where each one appears in my work.
+			The tools from my résumé, grouped the same way. Click a tool for details.
 		</p>
 
-		<div class="toolbox-groups">
+		<div class="toolbox-panel">
 			{#each TOOLBOX as group}
-				<div class="toolbox-group">
-					<Card color={GROUP_COLORS[group.name]} tiltDegree={3}>
-						<h3 class="toolbox-group-name">{group.name}</h3>
-						<ul class="toolbox-items">
+				{@const notes = group.items.filter((i) => i.note)}
+				<div class="toolbox-row">
+					<h3 class="toolbox-group-name">{group.name}</h3>
+					<div>
+						<ul class="toolbox-tools">
 							{#each group.items as item}
 								{@const logo = item.logo ? `${base}/images/${item.logo}` : logoFor(item.skill)}
-								{@const places = item.skill ? usedAt(item.skill) : []}
 								{@const certs = item.skill ? certsFor(item.skill) : []}
-								<li class="toolbox-item">
-									<div class="toolbox-item-head">
-										{#if logo}
-											<img class="toolbox-item-logo" src={logo} alt="" />
-										{:else}
-											<span class="toolbox-item-logo toolbox-item-logo-empty" aria-hidden="true" />
-										{/if}
-										{#if item.skill}
-											<a class="toolbox-item-name" href={`${base}/skills/${item.skill}`}
-												>{item.label}</a
-											>
-										{:else}
-											<span class="toolbox-item-name">{item.label}</span>
-										{/if}
-										{#each certs as cert}
-											<a
-												class="cert-badge"
-												href={cert.url}
-												target="_blank"
-												rel="noreferrer"
-												title={`${cert.name}, ${cert.issued} (verify on Credly)`}>✓ {cert.short}</a
-											>
-										{/each}
-									</div>
-									{#if item.note}
-										<p class="toolbox-item-note">{item.note}</p>
+								<li>
+									{#if item.skill}
+										<a class="tool-chip toolbox-chip" href={`${base}/skills/${item.skill}`}>
+											{#if logo}<img src={logo} alt="" />{/if}
+											{item.label}
+										</a>
+									{:else}
+										<span class="tool-chip toolbox-chip toolbox-chip-static">
+											{#if logo}<img src={logo} alt="" />{/if}
+											{item.label}
+										</span>
 									{/if}
-									{#if places.length}
-										<p class="toolbox-item-used">
-											<span class="sr-only">Used at:</span>
-											{#each places as place}
-												<a class="used-chip" href={`${base}${place.href}`}>{place.source}</a>
-											{/each}
-										</p>
-									{/if}
+									{#each certs as cert}
+										<a
+											class="cert-badge"
+											href={cert.url}
+											target="_blank"
+											rel="noreferrer"
+											title={`${cert.name}, ${cert.issued} (verify on Credly)`}>✓ {cert.short}</a
+										>
+									{/each}
 								</li>
 							{/each}
 						</ul>
-					</Card>
+						{#if notes.length}
+							<p class="toolbox-notes">
+								{#each notes as item}
+									<span><strong>{item.label}:</strong> {item.note}</span>
+								{/each}
+							</p>
+						{/if}
+					</div>
 				</div>
 			{/each}
 		</div>
@@ -309,100 +293,81 @@
 		max-width: 70ch;
 	}
 
-	/* Column layout so short groups stack under each other instead of leaving gaps. */
-	.toolbox-groups {
-		column-count: 3;
-		column-gap: 20px;
-
-		@media (max-width: 1200px) {
-			column-count: 2;
-		}
-		@media (max-width: 700px) {
-			column-count: 1;
-		}
+	/* One panel, one row per group: name on the left, tools on the right. */
+	.toolbox-panel {
+		border: 1px solid var(--border);
+		border-radius: 15px;
 	}
 
-	.toolbox-group {
-		break-inside: avoid;
-		display: inline-block;
-		width: 100%;
-		margin-bottom: 20px;
+	.toolbox-row {
+		display: grid;
+		grid-template-columns: 230px minmax(0, 1fr);
+		gap: 10px 20px;
+		padding: 18px 24px;
 
-		& > :global(.card) {
-			width: 100%;
+		& + & {
+			border-top: 1px solid var(--border);
+		}
+
+		@media (max-width: 850px) {
+			grid-template-columns: minmax(0, 1fr);
+			padding: 16px 18px;
 		}
 	}
 
 	.toolbox-group-name {
-		font-size: 1.05em;
 		font-weight: 600;
-		margin-bottom: 10px;
-		color: var(--secondary-text);
+		line-height: 1.4;
+		margin: 0;
+		padding-top: 5px; /* centres it on the first line of tools */
+		color: var(--main-text);
 	}
 
-	.toolbox-items {
+	.toolbox-tools {
 		list-style: none;
 		margin: 0;
 		padding: 0;
 		display: flex;
-		flex-direction: column;
-		gap: 9px;
+		flex-wrap: wrap;
+		gap: 8px 10px;
+
+		& li {
+			display: inline-flex;
+			align-items: center;
+			gap: 5px;
+		}
 	}
 
-	.toolbox-item-head {
-		display: flex;
-		align-items: center;
-		flex-wrap: wrap;
+	.toolbox-chip {
+		min-height: 32px;
+		padding: 3px 13px 3px 9px;
 		gap: 8px;
-	}
-
-	.toolbox-item-logo {
-		width: 22px;
-		height: 22px;
-		object-fit: contain;
-		border-radius: 4px;
-		flex-shrink: 0;
-	}
-
-	.toolbox-item-logo-empty {
-		display: inline-block;
-		border: 1px dashed var(--border);
-	}
-
-	.toolbox-item-name {
-		font-weight: 500;
+		font-size: 0.9em;
 		color: var(--main-text);
-		text-decoration: none;
+
+		& img {
+			width: 18px;
+			height: 18px;
+		}
 	}
 
-	a.toolbox-item-name:hover {
-		text-decoration: underline;
+	.toolbox-chip-static:hover {
+		background-color: transparent;
+		border-color: var(--border);
 	}
 
-	.toolbox-item-note,
-	.toolbox-item-used {
-		margin: 4px 0 0 30px;
-		font-size: 0.85em;
-		color: var(--tertiary-text);
-		font-weight: 300;
-	}
-
-	.toolbox-item-used {
+	.toolbox-notes {
 		display: flex;
 		flex-wrap: wrap;
-		gap: 6px;
-	}
+		gap: 2px 18px;
+		margin-top: 9px;
+		font-size: 0.85em;
+		font-weight: 300;
+		line-height: 1.5;
+		color: var(--tertiary-text);
 
-	.used-chip {
-		color: inherit;
-		text-decoration: none;
-		border: 1px solid var(--border);
-		border-radius: 999px;
-		padding: 1px 9px;
-		font-size: 0.95em;
-
-		&:hover {
-			background-color: var(--main-hover);
+		& strong {
+			font-weight: 500;
 		}
 	}
 
@@ -419,14 +384,5 @@
 		&:hover {
 			background: var(--gh-badge-hover);
 		}
-	}
-
-	.sr-only {
-		position: absolute;
-		width: 1px;
-		height: 1px;
-		overflow: hidden;
-		clip: rect(0 0 0 0);
-		white-space: nowrap;
 	}
 </style>
