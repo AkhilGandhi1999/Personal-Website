@@ -1,5 +1,6 @@
 <script lang="ts">
 	import NavMenu from '$lib/components/NavMenu/NavMenu.svelte';
+	import VisitCounter from '$lib/components/VisitCounter.svelte';
 	import '$lib/index.scss';
 	import { onHydrated, theme } from '$lib/stores/theme';
 	import { onMount } from 'svelte';
@@ -8,6 +9,8 @@
 
 	onMount(() => onHydrated());
 </script>
+
+<VisitCounter />
 
 <div class={`body contents ${$theme ? 'theme-light' : 'theme-dark'}`}>
 	<NavMenu />
