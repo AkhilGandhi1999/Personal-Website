@@ -37,6 +37,30 @@
 		};
 	});
 
+	// Each Toolbox row slides in the first time it scrolls into view; rows that arrive
+	// together are staggered. The page starts in 'loading', where the CSS shows the rows by
+	// itself after 3s, so they can never stay hidden if this script does not run.
+	let panel: HTMLElement;
+	let reveal: 'loading' | 'ready' = 'loading';
+	let rowDelays: Array<number | undefined> = TOOLBOX.map(() => undefined);
+	onMount(() => {
+		const rows = [...panel.children];
+		const observer = new IntersectionObserver(
+			(entries) => {
+				entries
+					.filter((e) => e.isIntersecting)
+					.forEach((e, order) => {
+						rowDelays[rows.indexOf(e.target)] = order * 80;
+						observer.unobserve(e.target);
+					});
+			},
+			{ rootMargin: '0px 0px -60px 0px' }
+		);
+		rows.forEach((row) => observer.observe(row));
+		reveal = 'ready';
+		return () => observer.disconnect();
+	});
+
 	const logoFor = (slug?: string) => {
 		const skill = slug ? MY_SKILLS.find((s) => s.slug === slug) : undefined;
 		return skill ? getAssetURL(skill.logo) : undefined;
@@ -109,10 +133,14 @@
 			The tools from my résumé, grouped the same way. Click a tool for details.
 		</p>
 
-		<div class="toolbox-panel">
-			{#each TOOLBOX as group}
+		<div class="toolbox-panel" class:reveal-loading={reveal === 'loading'} bind:this={panel}>
+			{#each TOOLBOX as group, i}
 				{@const notes = group.items.filter((i) => i.note)}
-				<div class="toolbox-row">
+				<div
+					class="toolbox-row"
+					class:row-in={rowDelays[i] !== undefined}
+					style={`--delay:${rowDelays[i] ?? 0}ms`}
+				>
 					<h3 class="toolbox-group-name">{group.name}</h3>
 					<div>
 						<ul class="toolbox-tools">
@@ -312,6 +340,31 @@
 		@media (max-width: 850px) {
 			grid-template-columns: minmax(0, 1fr);
 			padding: 16px 18px;
+		}
+	}
+
+	@media screen and (prefers-reduced-motion: no-preference) {
+		.toolbox-row {
+			opacity: 0;
+		}
+
+		.reveal-loading .toolbox-row {
+			animation: toolbox-row-in 0.45s ease-out 3s forwards;
+		}
+
+		.toolbox-row.row-in {
+			animation: toolbox-row-in 0.45s ease-out var(--delay) forwards;
+		}
+	}
+
+	@keyframes toolbox-row-in {
+		from {
+			opacity: 0;
+			transform: translateY(20px);
+		}
+		to {
+			opacity: 1;
+			transform: none;
 		}
 	}
 
