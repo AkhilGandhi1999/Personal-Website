@@ -42,7 +42,7 @@ const Assets = {
 	PostgreSQL: a('postgres.png'),
 	Redis: a('redis.svg'),
 	Jest: a('jest.png'),
-	Android: a('android.jpeg'),
+	Android: a('android.png'),
 	Charter: a('charter.png'),
 	// CU emblem cropped from the public-domain logo on Wikimedia Commons; PICT seal from pict.edu.
 	CUBoulder: a('cu-boulder.png'),
