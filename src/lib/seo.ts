@@ -4,9 +4,13 @@
 export const SITE_ORIGIN = 'https://akhilgandhi1999.github.io';
 export const SITE_NAME = 'Akhil Gandhi';
 
-/** Share image (static/og-image.png, made by scripts/make-og-image.py). */
+/**
+ * Share image (static/og-image-v2.png, made by scripts/make-og-image.py).
+ * LinkedIn and others cache it by file name: when the picture changes, raise the version
+ * in the name here and in the script, or they keep showing the old one.
+ */
 export const OG_IMAGE = {
-	file: 'og-image.png',
+	file: 'og-image-v2.png',
 	width: 1200,
 	height: 630,
 	alt: 'Akhil Gandhi, Site Reliability Engineer: kubectl describe card with photo'

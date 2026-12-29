@@ -1,4 +1,4 @@
-# Builds static/og-image.png, the 1200x630 picture shown when a link to the site is shared
+# Builds static/og-image-v2.png, the 1200x630 picture shown when a link to the site is shared
 # (LinkedIn, Slack, iMessage, X). Design: "kubectl describe", GitHub Dark colours.
 # Re-run after changing the photo or any text below:  python3 scripts/make-og-image.py
 from PIL import Image, ImageDraw, ImageFont, ImageOps
@@ -60,5 +60,5 @@ d.text((P(290), P(y + 6)), 'Running', font=f, fill=C['green'])
 
 d.text((P(70), P(H - 70)), URL, font=font(20), fill=C['faint'])
 
-img.resize((W, H), Image.LANCZOS).save('static/og-image.png', optimize=True)
-print('wrote static/og-image.png')
+img.resize((W, H), Image.LANCZOS).save('static/og-image-v2.png', optimize=True)
+print('wrote static/og-image-v2.png')
